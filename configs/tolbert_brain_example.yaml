@@ -1,0 +1,73 @@
+base_model_name: bert-base-uncased
+
+# ------------------------------------------------------------------
+# Data sources
+# ------------------------------------------------------------------
+# Root directory where all code repositories live.
+repositories_root: /data/repositories
+
+# Location pattern for arXiv PDFs. Each year should be a subdirectory
+# under /arxiv/pdfs, e.g. /arxiv/pdfs/2023, /arxiv/pdfs/2024, etc.
+arxiv_pdfs_pattern: /arxiv/pdfs/{year}
+
+# ------------------------------------------------------------------
+# Ontology / model configuration
+# ------------------------------------------------------------------
+# Example level_sizes for a SoftwareEngineeringAI-style Tree-of-Life.
+# You should regenerate these from your actual `nodes.jsonl` by counting
+# how many nodes live at each level (excluding the root level 0) and then
+# updating this mapping.
+level_sizes:
+  1: 2    # L1: pillars
+  2: 12   # L2: themes
+  3: 28  # L3: corpora (repos + paper corpora)
+  4: 354 # L4: artifacts (files / sections / symbols)
+  5: 336104 # L5: leaves (spans / symbols)
+
+# Point the training script at spans emitted by `tolbert_brain.data_builder`.
+# For a pure-code setup you might only have one file here; in a mixed
+# code+paper run, use `spans_files` instead.
+spans_files: 
+  - /data/TOLBERT_BRAIN/data/joint/code_spans_joint_mapped.jsonl
+  - /data/TOLBERT_BRAIN/data/joint/paper_spans_joint_mapped.jsonl
+
+max_length: 256
+mask_probability: 0.15
+batch_size: 16
+num_workers: 4
+lr: 5.0e-5
+num_epochs: 5
+grad_clip: 1.0
+
+# Enable mixed-precision training to reduce GPU memory usage.
+use_amp: true
+
+lambda_hier: 1.0
+lambda_path: 0.2
+lambda_contrast: 0.0
+contrast_temperature: 0.07
+
+# Optional simple curriculum to avoid over-stressing deep levels and path loss early.
+curriculum:
+  enabled: true
+  stages:
+    - name: warmup_shallow
+      start_step: 0
+      end_step: 20000
+      max_supervised_level: 2
+      lambda_hier: 1.0
+      lambda_path: 0.0
+      lambda_contrast: 0.0
+    - name: deep_with_path
+      start_step: 20000
+      end_step: null        # until end
+      max_supervised_level: 3
+      lambda_hier: 1.0
+      lambda_path: 0.2
+      lambda_contrast: 0.0
+
+log_every: 100
+output_dir: checkpoints/tolbert_brain
+
+
+

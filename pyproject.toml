@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tolbert-brain"
+version = "0.1.0"
+description = "TOLBERT Brain: a SoftwareEngineeringAI Tree-of-Life + encoder stack built on top of the tolbert package."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+  { name = "Peyton Tolbert" }
+]
+dependencies = [
+  "tolbert",  # assumes installed from the sibling /data/tolbert repo or PyPI
+  "pyyaml>=6.0",
+  "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "black>=23.0",
+  "isort>=5.0",
+]
+
+[project.urls]
+repository = "https://github.com/peytontolbert/tolbert-brain.git"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tolbert_brain"]
+
+
